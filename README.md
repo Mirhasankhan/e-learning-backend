@@ -59,7 +59,7 @@ Additional routes include the health root route `/`, uploaded files under `/uplo
 - Redis
 - DigitalOcean Spaces credentials, or another compatible S3 storage setup
 - Email service credentials
-- Firebase service credentials
+- Firebase service-account credentials for push notifications
 - Stripe credentials, if payment features are used
 
 ## Installation
@@ -108,6 +108,7 @@ Optional integrations:
 
 - Redis: `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`
 - Email: `EMAIL`, `APP_PASS`
+- Firebase Admin: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
 - DigitalOcean Spaces: `DO_SPACE_ENDPOINT`, `DO_SPACE_ACCESS_KEY`, `DO_SPACE_SECRET_KEY`, `DO_SPACE_BUCKET`
 - JWT refresh/reset tokens: `REFRESH_TOKEN_SECRET`, `REFRESH_TOKEN_EXPIRES_IN`, `RESET_PASS_TOKEN`, `RESET_PASS_TOKEN_EXPIRES_IN`, `RESET_PASS_LINK`
 - Stripe: `STRIPE_SK`, `STRIPE_WEBHOOK_SECRET`
