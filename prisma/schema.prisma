@@ -1,0 +1,355 @@
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String     @id @default(auto()) @map("_id") @db.ObjectId
+  loginUserName String     @unique
+  fullName      String?
+  email         String?
+  password      String
+  gender        Gender?
+  DOB           DateTime?
+  phone         String?
+  profileImage  String?    @default("https://i.ibb.co.com/nrs3FjM/images.png")
+  role          UserRole
+  status        UserStatus @default(Active)
+
+  isManualSignup Boolean?   @default(false) // ONLY FOR APPLE SUBMISSION - Tracks manual signups for easy removal
+
+  joinedAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  fcmToken String?
+
+  // Relations
+  StudentGrades          StudentGrades[]
+  Teacher                TeacherGrades[]
+  assignments            AssignmentStudent[]
+  teachersBookCategories teachersBookCategories[]
+  StudentBooks           StudentBooks[]
+
+  @@map("users")
+}
+
+// ONLY FOR APPLE SUBMISSION - Temporary pending user registrations before OTP verification
+model PendingUser {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  fullName     String?
+  email        String     @unique
+  password     String
+  gender       Gender?
+  DOB          DateTime?
+  phone        String?
+  profileImage String?    @default("https://i.ibb.co.com/nrs3FjM/images.png")
+  role         UserRole   @default(Student)
+  otpCode      String
+  expiresAt    DateTime
+  createdAt    DateTime   @default(now())
+
+  @@map("pending_users")
+}
+
+model Otp {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  otpCode   String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("otps")
+}
+
+enum UserStatus {
+  Active
+  Blocked
+  Deleted
+  Inactive
+}
+
+enum Gender {
+  Male
+  Female
+}
+
+enum UserRole {
+  Admin
+  Student
+  Teacher
+}
+
+// --------------------------// Noptification -------------------------------------//
+model Notification {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  receiverId String?  @db.ObjectId
+  senderId   String?  @db.ObjectId
+  title      String?
+  content    String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("notifications")
+}
+
+// --------------------- SCHOOL ----------------------//
+
+model School {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  location        String?
+  teacherCount    Int?
+  studentsCount   Int?
+  activeStudents  Int?
+  activeTeachers  Int?
+  schoolLogo      String?
+  grades          Grades[]
+  schoolDocuments String[]
+
+  // date 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Grades {
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  grade         String
+  schoolId      String          @db.ObjectId
+  school        School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  StudentGrades StudentGrades[]
+  TeacherGrades TeacherGrades[]
+  // gradeSubject  gradeSubject[]
+  Assingment    Assignment[]
+  Announcments  Announcments[]
+  GradeBooks    GradeBooks[]
+
+  @@unique([schoolId, grade])
+}
+
+// model gradeSubject {
+//   id      String  @id @default(auto()) @map("_id") @db.ObjectId
+//   subject String?
+//   gradeId String  @db.ObjectId
+//   grade   Grades  @relation(fields: [gradeId], references: [id])
+
+//   @@map("gradeSubjects")
+// }
+
+//---------------------  Student Grades ---------------------//
+model StudentGrades {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  studentId String @db.ObjectId
+  student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  gradeId   String @db.ObjectId
+  grade     Grades @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, gradeId])
+  @@map("gradeStudents")
+}
+
+model StudentBooks {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  studentId String   @db.ObjectId
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  bookId    String   @db.ObjectId
+  book      Books    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, bookId])
+  @@map("student_books")
+}
+
+model TeacherGrades {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  teacherId String @db.ObjectId
+  teacher   User   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  gradeId   String @db.ObjectId
+  grade     Grades @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([teacherId, gradeId])
+  @@map("GradeTeachers")
+}
+
+model GradeBooks {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  bookId  String @db.ObjectId
+  book    Books  @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  gradeId String @db.ObjectId
+  grade   Grades @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([bookId, gradeId]) // ensure same book-grade pair only once
+  @@map("grade_books")
+}
+
+// ------------------Books ----------------------------////
+
+model BookCategory {
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  image       String?
+  Books       Books[]
+
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  teachersBookCategories teachersBookCategories[]
+}
+
+model teachersBookCategories {
+  id         String       @id @default(auto()) @map("_id") @db.ObjectId
+  teacherId  String       @db.ObjectId
+  teacher    User         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  categoryId String       @db.ObjectId
+  category   BookCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([teacherId, categoryId])
+  @@map("teacherBookCategories")
+}
+
+model Books {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  bookName    String?
+  description String?
+  ISBN        String?
+  author      String?
+  coverImg    String?
+  file        String?
+  RTL         Boolean      @default(false)
+  // Date 
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  // Relations
+  categoryId  String       @db.ObjectId
+  category    BookCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  Assignment  Assignment[]
+  Resources   Resources[]
+  GradeBooks  GradeBooks[]
+  StudentBooks StudentBooks[]
+
+  @@map("gradeBooks")
+}
+
+// ----------------------------Resources ------------------
+model Resources {
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  title       String?
+  description String?
+  Type        ResoucresType?
+  file        String?
+  bookId      String         @db.ObjectId
+  book        Books          @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  uplodedBy   String?
+  uploderName String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("gradeResources")
+}
+
+enum ResoucresType {
+  Audio
+  Video
+  Pdf
+  Image
+  Link
+}
+
+// ------------------ Assingmnet ---------------//
+
+model Assignment {
+  id          String              @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  startPage   String
+  endPage     String
+  instruction String
+  attachament String?
+  dueDate     DateTime
+  gradeId     String              @db.ObjectId
+  grade       Grades              @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  bookId      String              @db.ObjectId
+  book        Books               @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  students    AssignmentStudent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AssignmentStudent {
+  id                 String           @id @default(auto()) @map("_id") @db.ObjectId
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId             String           @db.ObjectId
+  assignment         Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  assignmentId       String           @db.ObjectId
+  studentAnswer      String?
+  studentAttachement String?
+  assignmentStatus   AssignmentStatus @default(Pending)
+  assignmentGrade    AssignmentGrade?
+  gradedBy           String?
+  FeedBack           String?
+  submittedAt        DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, assignmentId])
+}
+
+enum AssignmentStatus {
+  Pending
+  Missed
+  Graded
+  Submitted
+}
+
+enum AssignmentGrade {
+  A_plus  @map("A+")
+  A       @map("A")
+  A_minus @map("A-")
+  B_plus  @map("B+")
+  B       @map("B")
+  B_minus @map("B-")
+  C_plus  @map("C+")
+  C       @map("C")
+  C_minus @map("C-")
+  D       @map("D")
+  F       @map("F")
+}
+
+// --------------------------- announcments -----------------// 
+
+model Announcments {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  anouncement String
+  postdate    DateTime
+  isPublished Boolean?
+  publishBy   UserRole
+  gradeId     String?  @db.ObjectId
+  grade       Grades?  @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("gradeAnnouncement")
+}
