@@ -2,7 +2,7 @@ import { UserRole, BookCategory } from "@prisma/client";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import { paginationHelper } from "../../../shared/pagination";
-import { uploadToDigitalOceanAWS } from "../../../helpers/uploadToDigitalOceanAWS";
+import { uploadToCloudinary } from "../../../helpers/cloudinaryUpload";
 import bcrypt from "bcryptjs";
 import {
   bulkUploadStudent,
@@ -456,7 +456,7 @@ const updateUser = async (
 
   // Handle profile image upload (only if file is present)
   const profileImage = file
-    ? (await uploadToDigitalOceanAWS(file)).Location
+    ? (await uploadToCloudinary(file)).secure_url
     : user.profileImage;
 
   // Prepare update object
@@ -954,7 +954,7 @@ const createStudent = async (
   }
 
   const profileImage = file
-    ? (await uploadToDigitalOceanAWS(file)).Location
+    ? (await uploadToCloudinary(file)).secure_url
     : "https://i.ibb.co.com/nrs3FjM/images.png";
 
   // transaction
@@ -1054,7 +1054,7 @@ const createTeacher = async (
   }
 
   const profileImage = file
-    ? (await uploadToDigitalOceanAWS(file)).Location
+    ? (await uploadToCloudinary(file)).secure_url
     : "https://i.ibb.co/nrs3FjM/images.png";
 
   // Automatic given fake email address if not provided

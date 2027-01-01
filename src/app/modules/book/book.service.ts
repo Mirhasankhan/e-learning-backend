@@ -1,5 +1,5 @@
 import { BookCategory, Books, ResoucresType, UserRole } from "@prisma/client";
-import { uploadToDigitalOceanAWS } from "../../../helpers/uploadToDigitalOceanAWS";
+import { uploadToCloudinary } from "../../../helpers/cloudinaryUpload";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
 import prisma from "../../../shared/prisma";
@@ -21,8 +21,8 @@ const createBookCategory = async (
   }
   let image: string | undefined;
   if (file) {
-    const { Location } = await uploadToDigitalOceanAWS(file);
-    image = Location;
+    const { secure_url } = await uploadToCloudinary(file);
+    image = secure_url;
   }
   return await prisma.bookCategory.create({
     data: { ...data, image: image },
@@ -63,7 +63,7 @@ const updateBookCategory = async (
   }
   let image = isExist.image;
   if (file) {
-    image = (await uploadToDigitalOceanAWS(file)).Location;
+    image = (await uploadToCloudinary(file)).secure_url;
   }
   const res = await prisma.bookCategory.update({
     where: { id },
@@ -98,9 +98,9 @@ const createBook = async (
   let file;
   try {
     if (coverImage) {
-      coverImg = (await uploadToDigitalOceanAWS(coverImage)).Location;
+      coverImg = (await uploadToCloudinary(coverImage)).secure_url;
     }
-    file = (await uploadToDigitalOceanAWS(bookPdf)).Location;
+    file = (await uploadToCloudinary(bookPdf)).secure_url;
   } catch (error: any) {
     throw new ApiError(httpStatus.BAD_REQUEST, "File upload failed");
   }
@@ -451,10 +451,10 @@ const updateBook = async (
 
   // Upload files if provided
   const coverImg = coverImage
-    ? (await uploadToDigitalOceanAWS(coverImage)).Location
+    ? (await uploadToCloudinary(coverImage)).secure_url
     : undefined;
   const file = BookFile
-    ? (await uploadToDigitalOceanAWS(BookFile)).Location
+    ? (await uploadToCloudinary(BookFile)).secure_url
     : undefined;
 
   // Unassign deleted grades
@@ -508,7 +508,7 @@ const deleteBook = async (id: string) => {
 };
 const uploadResourcesFile = async (file: Express.Multer.File) => {
   try {
-    const uploadeFile = (await uploadToDigitalOceanAWS(file)).Location;
+    const uploadeFile = (await uploadToCloudinary(file)).secure_url;
     return { url: uploadeFile };
   } catch (error) {
     throw new ApiError(httpStatus.BAD_REQUEST, "File uploading issue ");

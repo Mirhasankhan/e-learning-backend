@@ -121,7 +121,7 @@
 │   │   ├── radis.ts
 │   │   ├── sendEmail.ts
 │   │   ├── stripe.ts
-│   │   ├── uploadToDigitalOceanAWS.ts
+│   │   ├── cloudinaryUpload.ts
 │   │   └── userDelete.ts
 │   ├── interfaces
 │   │   ├── common.ts

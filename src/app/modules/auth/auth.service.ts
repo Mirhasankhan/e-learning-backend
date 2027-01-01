@@ -5,7 +5,7 @@ import { jwtHelpers } from "../../../helpers/jwtHelpers";
 import config from "../../../config";
 import { User, UserRole } from "@prisma/client";
 import generateOTP from "../../../helpers/generateOtp";
-import { uploadInSpace } from "../../../shared/UploadHelper";
+import { uploadToCloudinary } from "../../../helpers/cloudinaryUpload";
 import httpStatus from "http-status";
 import sendEmail from "../../../helpers/sendEmail";
 import {
@@ -380,7 +380,9 @@ const updateProfileIntoDB = async (
   let profileImage;
 
   if (file) {
-    profileImage = await uploadInSpace(file, "users/profileImage");
+    profileImage = (
+      await uploadToCloudinary(file, "users/profileImage")
+    ).secure_url;
   }
  
   await prisma.user.update({
@@ -484,7 +486,7 @@ const signupIntoPendingDB = async (
   // Handle raw profile image file upload if provided
   let profileImage = "https://i.ibb.co.com/nrs3FjM/images.png";
   if (file) {
-    profileImage = await uploadInSpace(file, "profile");
+    profileImage = (await uploadToCloudinary(file, "profile")).secure_url;
   }
 
   // Generate 4-digit OTP and 5-minute expiry

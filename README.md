@@ -12,7 +12,7 @@ E-Learning is a backend application for managing schools, grades, users, books, 
 - Student assignments and announcements
 - Email and push notifications
 - Stripe payment integration
-- DigitalOcean Spaces file storage
+- Cloudinary file storage
 - Redis and BullMQ background workers
 - Bull Board queue dashboard
 
@@ -29,7 +29,7 @@ E-Learning is a backend application for managing schools, grades, users, books, 
 - Stripe
 - Firebase Admin
 - Nodemailer
-- DigitalOcean Spaces
+- Cloudinary
 
 ## API Routes
 
@@ -57,7 +57,7 @@ Additional routes include the health root route `/`, uploaded files under `/uplo
 - npm or Bun
 - MongoDB
 - Redis
-- DigitalOcean Spaces credentials, or another compatible S3 storage setup
+- Cloudinary credentials
 - Email service credentials
 - Firebase service-account credentials for push notifications
 - Stripe credentials, if payment features are used
@@ -106,10 +106,10 @@ Required for a basic local setup:
 
 Optional integrations:
 
+- File uploads: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - Redis: `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`
 - Email: `EMAIL`, `APP_PASS`
 - Firebase Admin: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
-- DigitalOcean Spaces: `DO_SPACE_ENDPOINT`, `DO_SPACE_ACCESS_KEY`, `DO_SPACE_SECRET_KEY`, `DO_SPACE_BUCKET`
 - JWT refresh/reset tokens: `REFRESH_TOKEN_SECRET`, `REFRESH_TOKEN_EXPIRES_IN`, `RESET_PASS_TOKEN`, `RESET_PASS_TOKEN_EXPIRES_IN`, `RESET_PASS_LINK`
 - Stripe: `STRIPE_SK`, `STRIPE_WEBHOOK_SECRET`
 

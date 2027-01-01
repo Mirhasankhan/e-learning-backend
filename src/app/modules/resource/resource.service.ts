@@ -2,7 +2,7 @@ import { Resources } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
-import { uploadToDigitalOceanAWS } from "../../../helpers/uploadToDigitalOceanAWS";
+import { uploadToCloudinary } from "../../../helpers/cloudinaryUpload";
 import { JwtPayload } from "jsonwebtoken";
 import { sendGroupNotifications } from "../notifications/notification.services";
 
@@ -29,7 +29,7 @@ const createResource = async (
   if (!isBookExist) {
     throw new ApiError(httpStatus.NOT_FOUND, "Book not found");
   }
-  const fileUpload = file ? (await uploadToDigitalOceanAWS(file)).Location : undefined;
+  const fileUpload = file ? (await uploadToCloudinary(file)).secure_url : undefined;
 
   let uploaderName = user?.fullName;
   if (!uploaderName || uploaderName.trim() === "") {
@@ -101,7 +101,7 @@ const updateResource = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Recourse not found");
   let fileUpload: string | undefined;
   if (file) {
-    fileUpload = (await uploadToDigitalOceanAWS(file)).Location;
+    fileUpload = (await uploadToCloudinary(file)).secure_url;
   }
   return await prisma.resources.update({
     where: {

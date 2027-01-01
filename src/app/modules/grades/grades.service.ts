@@ -210,7 +210,7 @@ const deleteGrades = async (id: string) => {
 // const assignTeacherIntoDB = async (payload: any, file: Express.Multer.File) => {
 //   let profileImage: string;
 //   try {
-//     profileImage = (await uploadToDigitalOceanAWS(file)).Location;
+//     profileImage = (await uploadToCloudinary(file)).secure_url;
 //   } catch (error) {
 //     throw new ApiError(
 //       httpStatus.NOT_ACCEPTABLE,
@@ -317,7 +317,7 @@ const deleteGrades = async (id: string) => {
 // ) => {
 //   let profileImage: string;
 //   try {
-//     profileImage = (await uploadToDigitalOceanAWS(file)).Location;
+//     profileImage = (await uploadToCloudinary(file)).secure_url;
 //   } catch (error) {
 //     throw new ApiError(
 //       httpStatus.NOT_ACCEPTABLE,

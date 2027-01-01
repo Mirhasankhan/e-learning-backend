@@ -2,7 +2,7 @@ import { Assignment, AssignmentStatus, UserRole } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
-import { uploadToDigitalOceanAWS } from "../../../helpers/uploadToDigitalOceanAWS";
+import { uploadToCloudinary } from "../../../helpers/cloudinaryUpload";
 import { JwtPayload } from "jsonwebtoken";
 import { z, string } from "zod";
 import { gradedAssignmentSchema } from "./assignment.validation";
@@ -47,7 +47,7 @@ const createAssignment = async (
 
   let attachament: string;
   if (file) {
-    attachament = (await uploadToDigitalOceanAWS(file)).Location;
+    attachament = (await uploadToCloudinary(file)).secure_url;
   }
 
   const { assignment, studentIds } = await prisma.$transaction(async (tx) => {
@@ -320,7 +320,7 @@ const updateAssignment = async (
   }
   let attachament: string = "";
   if (file) {
-    attachament = (await uploadToDigitalOceanAWS(file)).Location;
+    attachament = (await uploadToCloudinary(file)).secure_url;
   }
   return await prisma.assignment.update({
     where: { id },
@@ -383,7 +383,7 @@ const submitAssignmentIntoDB = async (
   }
   let attachament: string = "";
   if (file) {
-    attachament = (await uploadToDigitalOceanAWS(file)).Location;
+    attachament = (await uploadToCloudinary(file)).secure_url;
   }
   await prisma.assignmentStudent.update({
     where: {

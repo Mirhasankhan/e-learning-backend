@@ -1,5 +1,5 @@
 import { Prisma, School } from "@prisma/client";
-import { uploadToDigitalOceanAWS } from "../../../helpers/uploadToDigitalOceanAWS";
+import { uploadToCloudinary } from "../../../helpers/cloudinaryUpload";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
 import prisma from "../../../shared/prisma";
@@ -61,7 +61,7 @@ const createSchool = async (
 
   try {
     if (file) {
-      schoolLogo = (await uploadToDigitalOceanAWS(file)).Location;
+      schoolLogo = (await uploadToCloudinary(file)).secure_url;
     }
   } catch (error) {
     throw new ApiError(
@@ -231,7 +231,7 @@ const updateSchool = async (
   // 2. File upload (if provided)
   if (file) {
     try {
-      const schoolLogo = (await uploadToDigitalOceanAWS(file)).Location;
+      const schoolLogo = (await uploadToCloudinary(file)).secure_url;
       data.schoolData.schoolLogo = schoolLogo;
     } catch (error) {
       throw new ApiError(
@@ -385,10 +385,10 @@ const getAllSchoolsForForms = async () => {
 const uploadSchoolDocuments = async (files: Express.Multer.File[]) => {
   const res = await Promise.all(
     files.map(async (file) => {
-      const uploadResult = await uploadToDigitalOceanAWS(file);
+      const uploadResult = await uploadToCloudinary(file);
       return {
         fileName: file.originalname,
-        url: uploadResult.Location,
+        url: uploadResult.secure_url,
       };
     }),
   );

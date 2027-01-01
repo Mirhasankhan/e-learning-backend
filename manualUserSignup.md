@@ -82,7 +82,7 @@ sequenceDiagram
 
 ### Step 1: Submit Registration Details & Send OTP
 
-Initiates registration, uploads profile image to DigitalOcean Spaces, saves pending registration, and emails a 4-digit OTP.
+Initiates registration, uploads a profile image to Cloudinary, saves pending registration, and emails a 4-digit OTP.
 
 * **Method:** `POST`
 * **Endpoint:** `/auth/signup`
